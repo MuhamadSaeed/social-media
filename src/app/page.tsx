@@ -106,7 +106,7 @@ export default function Home() {
           }}
           className="flex-1 border border-gray-300 rounded-full px-4 py-2 text-gray-500 hover:bg-gray-100 transition cursor-pointer"
         >
-          Whats on your mind?
+          What is on your mind?
         </div>
       </div>
 

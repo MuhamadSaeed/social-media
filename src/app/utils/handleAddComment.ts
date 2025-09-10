@@ -1,11 +1,11 @@
-import { Post, Comment } from "@/types"; // assuming Comment type exists
+import { Post, Comment } from "@/types"; 
 import { toast } from "react-toastify";
 
 export async function handleAddComment(
   postId: number,
   commentText: string,
   token: string | null, 
-  setCommentText: (updater: (prev: Record<number, string>) => Record<number, string>) => void, // typed instead of any
+  setCommentText: (updater: (prev: Record<number, string>) => Record<number, string>) => void, 
   setSending: (updater: (prev: Record<number, boolean>) => Record<number, boolean>) => void, 
   setPosts?: (updater: (prev: Post[]) => Post[]) => void,
   setPost?: (updater: (prev: Post | null) => Post | null) => void 
@@ -29,7 +29,7 @@ export async function handleAddComment(
       body: JSON.stringify({ postId, body: commentText, token }),
     });
 
-    const data: { data: Comment } = await res.json(); // typed instead of any
+    const data: { data: Comment } = await res.json(); 
     // console.log(data);
     
     if (!res.ok) throw new Error("failed to add comment");
