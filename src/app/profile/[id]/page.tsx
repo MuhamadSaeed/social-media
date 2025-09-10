@@ -25,17 +25,18 @@ export default function ProfilePage() {
       return;
     }
 
-    // we need to parse the user, to get the id
-    let parsedUser: any;
+    let parsedUser: unknown;
     try {
       parsedUser = JSON.parse(storedUser);
+      if (typeof parsedUser !== "object" || parsedUser === null) {
+        throw new Error("Invalid user data");
+      }
     } catch {
       router.push("/");
       return;
     }
-    // console.log(parsedUser.id);
 
-    const myId = Number(parsedUser?.id);
+    const myId = Number((parsedUser as { id?: number }).id);
 
     // if there is params id => ok put it, else if => put my id 
     const profileId = params.id ? Number(params.id) : myId;
@@ -67,7 +68,7 @@ export default function ProfilePage() {
         }
         // now have the posts with comments;)
         setPosts(detailedPosts);
-      } catch (err) {
+      } catch {
         toast.error("failed to open this profile")
       } finally {
         setLoading(false);
@@ -104,8 +105,10 @@ export default function ProfilePage() {
           width={60}
           height={60}
           className="rounded-full"
-          onError={(e: any) => {
-            e.target.src = "/assets/profile/d.jpg"; 
+          onError={(e: unknown) => {
+            if (e instanceof Event && e.target instanceof HTMLImageElement) {
+              e.target.src = "/assets/profile/d.jpg";
+            }
           }}
           unoptimized
         />
@@ -150,8 +153,10 @@ export default function ProfilePage() {
                         alt="profile pic"
                         fill
                         className="object-cover rounded-full"
-                        onError={(e: any) => {
-                          e.target.src = "/assets/profile/d.jpg"; 
+                        onError={(e: unknown) => {
+                          if (e instanceof Event && e.target instanceof HTMLImageElement) {
+                            e.target.src = "/assets/profile/d.jpg";
+                          }
                         }}
                         unoptimized
                       />
@@ -186,8 +191,10 @@ export default function ProfilePage() {
                       width={640}
                       height={400}
                       className="w-full h-auto object-cover"
-                      onError={(e: any) => {
-                        e.target.style.display = "none"; 
+                      onError={(e: unknown) => {
+                        if (e instanceof Event && e.target instanceof HTMLImageElement) {
+                          e.target.style.display = "none";
+                        }
                       }}
                       // dont optimise the image
                       unoptimized
@@ -221,8 +228,10 @@ export default function ProfilePage() {
                               width={40}
                               height={40}
                               className="object-cover w-full h-full"
-                              onError={(e: any) => {
-                                e.target.src = "/assets/profile/d.jpg"; 
+                              onError={(e: unknown) => {
+                                if (e instanceof Event && e.target instanceof HTMLImageElement) {
+                                  e.target.src = "/assets/profile/d.jpg";
+                                }
                               }}
                               unoptimized
                             />

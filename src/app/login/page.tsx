@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { toast } from "react-toastify";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -53,7 +52,7 @@ export default function Login() {
       localStorage.setItem("token", responseData.token);
       localStorage.setItem("user", JSON.stringify(responseData.user));
       window.location.href = "/";
-    } catch (err) {
+    } catch {
       // console.error("Login error:", err);
       setError("Something went wrong");
     } finally {

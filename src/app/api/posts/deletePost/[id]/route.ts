@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
 
-interface DeleteContext {
-  params: {
-    id: string;
-  };
-}
-
-export async function DELETE(req: Request, context: DeleteContext) {
-  const { id } = context.params;
+export async function DELETE(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params; 
   const token = req.headers.get("authorization");
 
   const res = await fetch(`https://tarmeezacademy.com/api/v1/posts/${id}`, {
@@ -17,6 +14,11 @@ export async function DELETE(req: Request, context: DeleteContext) {
     },
   });
 
-  const data = await res.json();
-  return NextResponse.json(data, { status: res.status });
+  const dataText = await res.text();
+  try {
+    const data = JSON.parse(dataText);
+    return NextResponse.json(data, { status: res.status });
+  } catch {
+    return NextResponse.json({ error: dataText }, { status: res.status });
+  }
 }

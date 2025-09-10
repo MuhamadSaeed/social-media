@@ -1,15 +1,13 @@
-import { Post } from "@/types";
+import { Post, Comment } from "@/types"; // assuming Comment type exists
 import { toast } from "react-toastify";
 
 export async function handleAddComment(
   postId: number,
   commentText: string,
   token: string | null, 
-  setCommentText: (updater: any) => void, // takes calback, dosnt return anything
-  setSending: (updater: any) => void, 
-  // option(we use it in home page, not the deatis page) updater function takes the prev as post array, and return the prev+new
+  setCommentText: (updater: (prev: Record<number, string>) => Record<number, string>) => void, // typed instead of any
+  setSending: (updater: (prev: Record<number, boolean>) => Record<number, boolean>) => void, 
   setPosts?: (updater: (prev: Post[]) => Post[]) => void,
-  // we said null cuz maybe there is no post, optional cuz we use it in page deatils only
   setPost?: (updater: (prev: Post | null) => Post | null) => void 
 ) {
   // check if there is a comment
@@ -22,7 +20,7 @@ export async function handleAddComment(
 
   try {
     // callback fun take the prev, and add to it the postid: true
-    setSending((prev: any) => ({ ...prev, [postId]: true }));
+    setSending((prev) => ({ ...prev, [postId]: true }));
 
     // after we make the status (true) sending => we send the comment 
     const res = await fetch("/api/comments", {
@@ -31,7 +29,7 @@ export async function handleAddComment(
       body: JSON.stringify({ postId, body: commentText, token }),
     });
 
-    const data = await res.json();
+    const data: { data: Comment } = await res.json(); // typed instead of any
     // console.log(data);
     
     if (!res.ok) throw new Error("failed to add comment");
@@ -66,12 +64,12 @@ export async function handleAddComment(
       );
     }
     // clear the input, btw we sent the setcomment in the page deatils as "() => setcomment("")"
-    setCommentText((prev: any) => ({ ...prev, [postId]: "" }));
+    setCommentText((prev) => ({ ...prev, [postId]: "" }));
     toast.info("comment added")
-  } catch (err: any) {
+  } catch  {
     // there is a problem in the api messages so i made it static
     toast.error("failed to add comment");
   } finally {
-    setSending((prev: any) => ({ ...prev, [postId]: false }));
+    setSending((prev) => ({ ...prev, [postId]: false }));
   }
 }

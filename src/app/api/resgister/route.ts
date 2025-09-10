@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(data, { status: res.status });
-  } catch (err) {
+  } catch {
     // console.error("Server API error:", err);
     return NextResponse.json(
       { error: "Something went wrong" },

@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 
 import { useRouter } from "next/navigation"; 
-import { toast } from "react-toastify";
 
 export default function Signup() {
   const router = useRouter();  
@@ -73,7 +72,7 @@ export default function Signup() {
     localStorage.setItem("token", responseData.token);
     localStorage.setItem("user", JSON.stringify(responseData.user));
     window.location.href= "/";
-    } catch (err) {
+    } catch {
       // console.error("Signup error:", err);
       setError("Something went wrong");
     } finally {

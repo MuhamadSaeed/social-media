@@ -1,6 +1,6 @@
 export interface Author {
   id: number;
-  profile_image: string | null | {};
+  profile_image: string | null;
   username: string;
 }
 

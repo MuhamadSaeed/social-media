@@ -49,7 +49,7 @@ const CreatePostPage = () => {
 
       toast.success("Post created");
       router.back();
-    } catch (error: any) {
+    } catch {
       // alert(error.message || "Error happened while creating, try it later, please!");
       toast.error("Error happened while creating");
     } finally {
@@ -74,9 +74,8 @@ const CreatePostPage = () => {
         />
         {image && (
           <div className="mt-4">
-            <img src={URL.createObjectURL(image)} alt="Preview"
-              className="w-full max-h-64 object-cover rounded-lg border"
-            />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={URL.createObjectURL(image)} alt="Preview" className="w-full h-auto  object-cover"/>
           </div>
         )}
         <button type="submit" disabled={loading}

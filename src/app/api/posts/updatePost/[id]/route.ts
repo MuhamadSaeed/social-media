@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
 interface GetContext {
-  params: {
-    id: string;
-  };
+  params: Promise<{ id: string }>;
 }
+
+// GET
 export async function GET(req: Request, context: GetContext) {
-  const { id } = context.params;
+  const { id } = await context.params;
 
   const res = await fetch(`https://tarmeezacademy.com/api/v1/posts/${id}`, {
     method: "GET",
@@ -17,6 +17,7 @@ export async function GET(req: Request, context: GetContext) {
   return NextResponse.json(data, { status: res.status });
 }
 
+// PUT
 export async function PUT(req: Request, context: GetContext) {
   try {
     const { id } = await context.params;
@@ -43,7 +44,7 @@ export async function PUT(req: Request, context: GetContext) {
     } catch {
       return NextResponse.json({ message: "Update failed", error: dataText }, { status: res.status });
     }
-  } catch (error: any) {
-    return NextResponse.json({ message: "Update error", error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ message: "Update error"}, { status: 500 });
   }
 }

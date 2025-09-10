@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter, useParams } from "next/navigation";
 import { toast } from "react-toastify";
 
@@ -12,10 +13,9 @@ const UpdatePostPage = () => {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [oldImage, setOldImage] = useState<string | null>(null);
-  const [fetching, setFetching] = useState(true); // cuz of the skeleton
+  const [fetching, setFetching] = useState(true); 
   const [loading, setLoading] = useState(false);  
 
-  // get the data of old post
   useEffect(() => {
     const fetchPost = async () => {
       try {
@@ -26,9 +26,9 @@ const UpdatePostPage = () => {
         setBody(data.data.body || "");
         setOldImage(data.data.image || null);
 
-      } catch (err) {
+      } catch (err: unknown) {
         console.error(err);
-        toast.error("can not get post data, try to write the update please");
+        toast.error("Cannot get post data, try to write the update please");
       } finally {
         setFetching(false);
       }
@@ -54,10 +54,9 @@ const UpdatePostPage = () => {
         body: JSON.stringify({ title, body }),
       });
 
-      // const data = await res.json();
       if (!res.ok) throw new Error("Failed to update post");
 
-      // update the data after updating
+      // refresh post data
       const updated = await fetch(`/api/posts/updatePost/${postId}`);
       const updatedData = await updated.json();
       setTitle(updatedData.data.title || "");
@@ -66,21 +65,20 @@ const UpdatePostPage = () => {
 
       toast.success("Post updated");
       router.back();
-    } catch (err: any) {
+    } catch {
       toast.error("Failed to update post");
     } finally {
       setLoading(false);
     }
   };
 
-  // skeleton
   if (fetching) {
     return (
       <div className="max-w-xl mx-auto mt-10 p-6 bg-white rounded-2xl shadow-md">
-        <div className="h-10 bg-gray-200 rounded mb-4 animate-pulse"></div> {/* title */}
-        <div className="h-36 bg-gray-200 rounded mb-4 animate-pulse"></div> {/* body */}
-        <div className="h-64 bg-gray-200 rounded mb-4 animate-pulse"></div> {/* image */}
-        <div className="h-12 bg-gray-200 rounded animate-pulse"></div> {/* btn */}
+        <div className="h-10 bg-gray-200 rounded mb-4 animate-pulse"></div>
+        <div className="h-36 bg-gray-200 rounded mb-4 animate-pulse"></div>
+        <div className="h-64 bg-gray-200 rounded mb-4 animate-pulse"></div>
+        <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
       </div>
     );
   }
@@ -97,12 +95,20 @@ const UpdatePostPage = () => {
           onChange={(e) => setBody(e.target.value)}
           className="w-full p-3 border rounded-lg"
         />
-        {oldImage && typeof oldImage === "string" && oldImage.trim() !== "" && (
-          <div>
-            <p className="text-sm text-gray-500">Current Image:</p>
-            <img src={oldImage} alt="Old Post" className="w-full max-h-64 object-cover rounded-lg mb-2" />
-          </div>
-        )}
+          {typeof oldImage === "string" && oldImage.trim() !== "" && (
+            <div>
+              <p className="text-sm text-gray-500">Current Image:</p>
+              <div className="relative w-full h-64 mb-2">
+                <Image
+                  src={oldImage}
+                  alt="Old Post"
+                  fill
+                  className="object-cover rounded-lg"
+                  unoptimized
+                />
+              </div>
+            </div>
+          )}
         <button type="submit" disabled={loading}
           className="w-full bg-gray-800 text-white py-3 rounded-lg hover:bg-gray-700 cursor-pointer disabled:opacity-50"
         >

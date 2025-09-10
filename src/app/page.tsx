@@ -44,7 +44,7 @@ export default function Home() {
 
       setLoading(false);
 
-    } catch (error) {
+    } catch {
       // console.error("cant get the posts: ", error);
       toast.error("somthing went wrong")
       setLoading(false);
@@ -106,7 +106,7 @@ export default function Home() {
           }}
           className="flex-1 border border-gray-300 rounded-full px-4 py-2 text-gray-500 hover:bg-gray-100 transition cursor-pointer"
         >
-          What's on your mind?
+          Whats on your mind?
         </div>
       </div>
 
@@ -129,8 +129,10 @@ export default function Home() {
                     width={40}
                     height={40}
                     className="object-cover w-full h-full"
-                    onError={(e: any) => {
-                      e.target.src = "/assets/profile/d.jpg"; // put the default image, if image broken
+                    onError={(e: unknown) => {
+                      if (e instanceof Event && e.target instanceof HTMLImageElement) {
+                        e.target.src = "/assets/profile/d.jpg"; // default image if broken
+                      }
                     }}
                     unoptimized
                   />
@@ -152,8 +154,10 @@ export default function Home() {
                     width={640}
                     height={400}
                     className="w-full h-auto object-cover"
-                    onError={(e: any) => {
-                      e.target.style.display = "none"; 
+                    onError={(e: unknown) => {
+                      if (e instanceof Event && e.target instanceof HTMLImageElement) {
+                        e.target.style.display = "none";
+                      }
                     }}
                     // dont optimise the image
                     unoptimized

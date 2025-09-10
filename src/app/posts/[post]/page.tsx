@@ -66,8 +66,10 @@ export default function PostPage({ params }: PostPageProps) {
                   width={40}
                   height={40}
                   className="object-cover w-full h-full"
-                  onError={(e: any) => {
-                    e.target.src = "/assets/profile/d.jpg"; 
+                  onError={(e: unknown) => {
+                    if (e instanceof Event && e.target instanceof HTMLImageElement) {
+                      e.target.src = "/assets/profile/d.jpg"; // default image if broken
+                    }
                   }}
                   unoptimized
                 />
@@ -90,8 +92,10 @@ export default function PostPage({ params }: PostPageProps) {
                   width={640}
                   height={400}
                   className="w-full h-auto object-cover"
-                  onError={(e: any) => {
-                    e.target.style.display = "none"; 
+                  onError={(e: unknown) => {
+                    if (e instanceof Event && e.target instanceof HTMLImageElement) {
+                      e.target.style.display = "none"; 
+                    }
                   }}
                   unoptimized
                 />
