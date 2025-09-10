@@ -1,103 +1,212 @@
+"use client";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { Post } from "@/types";
+import { handleAddComment } from "./utils/handleAddComment";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true); 
+  // contains the current text of the comment that being typed for each post
+  const [commentText, setCommentText] = useState<{ [key: number]: string }>({}); 
+  // checks the the comment if being send to every post
+  const [sendingComment, setSendingComment] = useState<{ [key: number]: boolean }>({});
+  const router = useRouter();
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const getPosts = async (pageNum: number) => {
+    try {
+      setLoading(true);
+      const res = await fetch(`https://tarmeezacademy.com/api/v1/posts?limit=10&page=${pageNum}`,
+        { cache: "no-store" }
+      );
+      if (!res.ok) {
+        // console.error(`error.. status: ${res.status}`);
+        toast.error("cant get the posts, please try again")
+        setLoading(false);
+        setInitialLoading(false);
+        return;
+      }
+
+      const data = await res.json();
+      // prev is the old posts, data.data is the new data(cuz the api already has data obj in it) 
+      setPosts((prev) => [...prev, ...data.data]);
+
+      // pageNum is the right now page number, so if the pagenum < last page it will return true, elde if will return false
+      setHasMore(pageNum < data.meta.last_page);
+
+      setInitialLoading(false);
+
+      setLoading(false);
+
+    } catch (error) {
+      // console.error("cant get the posts: ", error);
+      toast.error("somthing went wrong")
+      setLoading(false);
+      setInitialLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getPosts(page);
+  }, [page]);
+
+  // get posts on scrool => infinit scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      /* 
+        document.documentElement is the whole <html>
+        scroll top is the scrooling top ;)
+        the scroll hight is the whole height of the page even if it is not appeared
+        client hight is the height of the screen 
+      */
+      const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+      /*
+        scrollTop + clientHeight is the scroll that the user scrooled at untill now
+        scroll hieght * 0.8 is is the 80% of the whole screen hight
+        so if the user scroled more than 80% or equall => setPage(prev + 1)  
+        // !loading => make sure that there is no request for posts 
+        // has more => make sure that there is still posts
+      */ 
+      if (scrollTop + clientHeight >= scrollHeight * 0.8 && !loading && hasMore) {
+        setPage((prev) => prev + 1);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    // clean the listener
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [loading, hasMore]);
+
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-6 p-4">
+      {/* if loading at the first time, show the sppiner */}
+      {initialLoading && (
+        <div className="fixed inset-0 flex justify-center h-full items-center bg-black/50 z-50">
+          <div className="w-12 h-12 border-4 border-gray-800 border-t-transparent rounded-full animate-spin"></div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+      )}
+      {/* on click on the whats on you mind input, if loged in go to the create, esle => ruteurn */}
+      <div className="bg-white shadow-md rounded-xl p-4 flex items-center gap-3">
+        <Image src="/assets/profile/d.jpg" width={40} height={40} alt="your profile" className="rounded-full"/>
+        <div
+          onClick={() => {
+            const token = localStorage.getItem("token");
+            if (!token) {
+              toast.error("Please login");
+              return;
+            }
+            router.push("/createPost")
+          }}
+          className="flex-1 border border-gray-300 rounded-full px-4 py-2 text-gray-500 hover:bg-gray-100 transition cursor-pointer"
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+          What's on your mind?
+        </div>
+      </div>
+
+      {/* normally */}
+      {posts.map((post, index) => (
+        <div key={`${post.id} - ${index}`} className="bg-white shadow-md rounded-sm overflow-hidden hover:shadow-lg transition">
+          {/* author info */}
+          <Link href={`/profile/${post.author.id}`} className="block w-fit">
+            <div className="flex items-center gap-3 p-4">
+                <div className="w-[40px] h-[40px] overflow-hidden rounded-full cursor-pointer">
+                  <Image
+                    // check if image = str, and is not empty => put the image, else => put the default 
+                    src={
+                      typeof post.author.profile_image === "string" &&
+                      post.author.profile_image?.trim() !== ""
+                        ? post.author.profile_image
+                        : "/assets/profile/d.jpg"
+                    }
+                    alt="profile pic"
+                    width={40}
+                    height={40}
+                    className="object-cover w-full h-full"
+                    onError={(e: any) => {
+                      e.target.src = "/assets/profile/d.jpg"; // put the default image, if image broken
+                    }}
+                    unoptimized
+                  />
+                </div>
+              <div>
+                <h2 className="text-sm font-semibold">{post.author.username}</h2>
+                <p className="text-xs text-gray-500">{post.created_at}</p>
+              </div>
+            </div>
+          </Link>
+          {/* if the image != "" empty str => show it, on error => dont show any */}
+          <Link href={`/posts/${post.id}`}>
+            <div className="w-full flex justify-center">
+              <div className="w-full max-w-[640px] max-h-[500px] mx-auto overflow-hidden">
+                {typeof post.image === "string" && post.image.trim() !== "" && (
+                  <Image
+                    src={post.image}
+                    alt="Post pic"
+                    width={640}
+                    height={400}
+                    className="w-full h-auto object-cover"
+                    onError={(e: any) => {
+                      e.target.style.display = "none"; 
+                    }}
+                    // dont optimise the image
+                    unoptimized
+                  />
+                )}
+              </div>
+            </div>
+            <div className="p-4">
+              <h3 className="text-lg font-semibold mb-1">{post.title}</h3>
+              <p className="text-gray-700 text-sm">{post.body}</p>
+            </div>
+          </Link>
+          <div className="border-t border-gray-200"></div>
+          <div className="p-4 space-y-4">
+            <p className="text-xs text-gray-400">{post.comments_count} comments</p>
+            {/* input for adding comment */}
+            <div className="flex gap-2 mt-2">
+              <input
+                type="text"
+                placeholder="Add a comment..."
+                className="flex-1 border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring focus:ring-blue-300"
+                // commentText[post.id] is the comment of this post id
+                value={commentText[post.id] || ""} 
+                // comment text is an obj, it has comments for posts, so when we add a comment for a post, we should get the prev comments
+                onChange={(e) =>
+                  setCommentText((prev) => ({ ...prev, [post.id]: e.target.value }))
+                }
+              />
+              <button
+                disabled={sendingComment[post.id]} // disable while sending so he cant send again
+                className="bg-blue-500 text-white px-4 py-2 cursor-pointer hover:bg-blue-700 rounded-xl text-sm disabled:opacity-50"
+                onClick={() =>
+                  handleAddComment(
+                    post.id,
+                    commentText[post.id], // the text that the user comment on this post
+                    localStorage.getItem("token"),
+                    setCommentText, // we sent it cuz we will need it when we make the text of the comment empty
+                    // we sent it cuz when the suer click send the comment, we should make the setsending true, so he cant send again, then after the server ans => make it false
+                    setSendingComment, 
+                    // we will need it when the comment add but we neeed to refresh the post and the comments so the new comment appears
+                    setPosts 
+                  )
+                }
+              >
+                {sendingComment[post.id] ? "sending..." : "send"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {/* if posts finshed */}
+      {!hasMore && <p className="text-center text-gray-500">no more posts found</p>}
     </div>
   );
 }
