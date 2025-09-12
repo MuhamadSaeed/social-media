@@ -1,7 +1,3 @@
-![Website Badge](https://img.shields.io/badge/Website-Live-green)
-![Technologies](https://img.shields.io/badge/React.js-Next.js-blue)
-![License](https://img.shields.io/badge/License-MIT-yellow)
-
 # social media Website
 
 ## Overview
@@ -35,9 +31,6 @@ npm run dev
 ```
 - Open your browser and go to your localhost `http://localhost:3000` to view the website.
 
-### Optional for deployment:
-- If you want to deploy it live, update the API links to point to your live backend server.  
-- Ensure the live server supports PHP and MySQL.
 
 ## GitHub
 - GitHub code: [GitHub](https://github.com/MuhamadSaeed/social-media)  
